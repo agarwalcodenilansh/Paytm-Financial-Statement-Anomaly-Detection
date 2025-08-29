@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paytm Financial Anomaly Detection Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header Section -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Paytm Financial Anomaly Detection Dashboard</h1>
+                <p>Risk Management & Fraud Detection Insights</p>
+                <div class="header-actions">
+                    <button class="btn btn--outline btn--sm" id="themeToggle">
+                        <span>🌙</span> Dark Mode
+                    </button>
+                    <button class="btn btn--outline btn--sm" id="refreshBtn">
+                        <span>🔄</span> Refresh Data
+                    </button>
+                    <button class="btn btn--outline btn--sm" id="exportBtn">
+                        <span>📊</span> Export
+                    </button>
+                    <button class="btn btn--outline btn--sm" id="testBtn">
+                        <span>🧪</span> Test
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Filter Panel -->
+            <aside class="filter-panel">
+                <h3>Filters <span id="filterStatus" class="filter-status"></span></h3>
+                <div class="filter-group">
+                    <label class="form-label">Quarter/Period</label>
+                    <select class="form-control" id="quarterFilter">
+                        <option value="all">All Quarters</option>
+                        <option value="Q1 2024">Q1 2024</option>
+                        <option value="Q2 2024">Q2 2024</option>
+                        <option value="Q3 2024">Q3 2024</option>
+                        <option value="Q4 2024">Q4 2024</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="form-label">Risk Rating</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked id="highRisk">
+                            <span class="checkmark"></span>
+                            High Risk
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked id="mediumRisk">
+                            <span class="checkmark"></span>
+                            Medium Risk
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked id="lowRisk">
+                            <span class="checkmark"></span>
+                            Low Risk
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="form-label">Anomaly Type</label>
+                    <select class="form-control" id="anomalyFilter">
+                        <option value="all">All Types</option>
+                        <option value="flagged">Flagged Only</option>
+                        <option value="normal">Normal Only</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <button class="btn btn--sm" id="clearFilters">
+                        <span>🔄</span> Clear Filters
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- KPI Cards -->
+                <section class="kpi-section">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon">📊</div>
+                            <div class="kpi-content">
+                                <h3 id="totalRecords">-</h3>
+                                <p>Total Records</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon">🚨</div>
+                            <div class="kpi-content">
+                                <h3 id="totalAnomalies">-</h3>
+                                <p>Total Anomalies</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon">📈</div>
+                            <div class="kpi-content">
+                                <h3 id="anomalyPercentage">-</h3>
+                                <p>Anomaly Rate</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon">⚠️</div>
+                            <div class="kpi-content">
+                                <h3 id="highRiskCount">-</h3>
+                                <p>High Risk</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon">💰</div>
+                            <div class="kpi-content">
+                                <h3 id="latestRevenue">-</h3>
+                                <p>Q4 Revenue</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Grid -->
+                <section class="charts-section">
+                    <div class="charts-grid">
+                        <!-- Revenue Trend Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Revenue Trend with Anomalies</h3>
+                                <div class="chart-controls">
+                                    <button class="btn btn--sm">📊</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Anomaly Count Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Anomalies by Quarter</h3>
+                                <div class="chart-controls">
+                                    <button class="btn btn--sm">📊</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="anomalyChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Feature Scatter Plot -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Revenue Growth vs Net Margin</h3>
+                                <div class="chart-controls">
+                                    <button class="btn btn--sm">📊</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="scatterChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Risk Distribution Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Risk Rating Distribution</h3>
+                                <div class="chart-controls">
+                                    <button class="btn btn--sm">📊</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="riskChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Table -->
+                <section class="table-section">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>Transaction Details</h3>
+                            <div class="table-controls">
+                                <button class="btn btn--sm">📥 Export</button>
+                                <button class="btn btn--sm">🔍 Search</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="transactionTable">
+                                <thead>
+                                    <tr>
+                                        <th>Period</th>
+                                        <th>Revenue (₹M)</th>
+                                        <th>Expenses (₹M)</th>
+                                        <th>Profit (₹M)</th>
+                                        <th>Risk Rating</th>
+                                        <th>Anomaly Score</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
